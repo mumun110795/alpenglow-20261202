@@ -1,0 +1,45 @@
+
+## Graphics round 4 (parent review fixes, frames 1–2 only)
+
+Mr Venis said "poles lagi" after round 3; the parent's headline defect was the waterfall in frame 2, which after three rounds still read as a translucent glass/ice sheet sloping behind the riders. Frames 3 (Workshop) and 4 (Atlas) are byte-untouched — md5 `1c6ea5da…` / `6def1e93…`, identical before and after. HUD content, label texts, banner texts and the staged beats are preserved verbatim (labels are position-derived, so no rider moved: Feather stays at f.start+1, the only staging range that keeps his "0.5 S BACK" honest); gameplay and physics untouched. All changes are in render modules: render-terrain.js, particles.js.
+
+**The waterfall — two on-face attempts, then the fallback:**
+- **Attempt 1 — narrowed chute on the face.** The 8 m sheet became a ~3 m near-opaque column (white core, dark teal edges, 20+ near-vertical gravity streaks) forming where the pitch steepens (f.start+4.6 → plunge pool f.start+7.6), fed by the stream and a thin dark wet thread from the lip, with a bigger foam burst, ripple rings and a foam runout. Capture verdict: the glass was gone, but the column read as a white slide/wedge on the slope — the visible drop is only ~1 m, so there is no fall to see.
+- **Attempt 2 — raised head, plunging arc.** Head lifted to +1.35 m with a rounded approach run-in and a t^2.3 arc so the water rears off the pitch and drops faster. Capture verdict: worse in a new way — a smooth blue-white hump, reading as a breaking wave or snowdrift. Two honest iterations proved the ceiling: the Step-Down is 6.5 m of drop spread over 22 m of slope (≈20–24°), so any water ON the face lies at slope angle and reads as slide, wave or glass — never as falling.
+- **Fallback (the winner) — the scenic cascade.** The falls left the track face entirely. Across the valley at f.start+15.5, a slate cliff of its own (cool blue-grey wedge, gullies, ledges, sun-rimmed edge — atmospheric, never the warm foreground earth) carries a snowfield dome on its brow, and one tall, thin, dead-vertical column falls off it: near-opaque white aerated core, dark teal edges, 16 full-height gravity streaks, flaring only at the base. Drawn before the earth, the column's base is trimmed by the track's ridge; drawFallsFront adds only its foam collar and mist plume at the silhouette — the plunge pool itself stays hidden behind the ridge, which is exactly the depth cue that makes it read as distant. First capture had the cliff as a giant slab swallowing the right half of the sky and the column pouring out of the frame top; the cliff was narrowed (~10 m → ~6.5 m), its brow lowered into frame (+8.5 → +6.4 m), and the snowfield re-cut from a pasted disc to a dome sitting on the brow line. Final capture: snow cap → vertical streaked column → foam at the slope line reads as a waterfall at a glance.
+- **The step itself — dry rock with wet streaks only.** The stream still gathers for 13 m above the lip (dimmed slightly), then six thin rivulets skin down the face over the soaked band (drawFallsWet, re-spanned to f.start+3.2…+16) and fade; sparse foam flecks cross the face. No sheet, no pool, nothing behind Feather.
+
+**Secondary polish (falls fixed first):**
+- **Frame 1 pit (render-terrain.js, new drawPitDetails):** every gap pit gained a scree fan spilled from the lip wall onto the pit floor (pale spill + 22 hashed rock chips), a fallen log lying on the pit floor (bark-dark tapered trunk, sun rim, cut face with growth ring, two branch stubs, root-plate tendrils), and grass tufts gripping the lip and landing ledges. In frame 1 the log lies across the pit floor under the Superman's flight line — the pit is a place now, not a notch.
+- **Dust (particles.js):** particle draw changed from circles to smears — each mote is an ellipse stretched 1.85× along its own velocity and squashed to 0.72× across it, so roost trails read as thrown dirt streaking along the slope instead of dotted confetti. Spawn/update physics untouched.
+- **Sky clouds — evaluated and skipped:** render-sky.js already carries seven soft pink-lit cloud ellipses in the high sky (rounds 2–3); the only free band lower down (y ≈ 200–240) is covered by the far range and would fight the banner, so no band was added.
+
+**Capture iterations (this round):** 5 capture rounds, each eyeballed — chute v1 (slide), chute v2 (wave), scenic v1 (slab, falls out of frame), scenic v2 (narrowed cliff, snow disc), scenic v3 + pit/dust (final).
+
+**Final frames:** 1-cover.jpg 145.7 KiB · 2-stepdown.jpg 142.3 KiB (1280×800, ≤ 256 KiB); frames 3–4 unchanged at 108.0 / 157.3 KiB.
+
+**Verification (round 4):**
+- Kit check (no transcripts): 4 passed, 1 failed (`transcripts_present` only), 15 skipped, 5 at-submission — identical tally to rounds 1–3.
+- Live-play smoke (tools/smoke.mjs): **SMOKE OK, zero page errors** (autopilot: ≥2 checkpoints, post-race Workshop reached, pick started race 2).
+- Hand-in determinism: two `MAKEFUN_OUTPUT_DIR` runs of main.ts → `diff -r` byte-identical.
+- **Final commit:** see git log (this section committed with the round). Not pushed, bundled, or submitted.
+
+## Graphics round 5 (parent review fixes, frames 1–2 only)
+
+Mr Venis said "poles lagi, benerin air terjun nya" after round 4; the parent's verified defect was the scenic cascade's cliff in frame 2: the water column read as water, but the cliff read as a huge flat blue-grey monolith slab dominating the right third of the frame — smooth, featureless, slightly building-like, with a snowfield dome on top reading as a cap. Frames 3 (Workshop) and 4 (Atlas) are byte-untouched — md5 `1c6ea5da…` / `6def1e93…`, identical before and after; frame 1 also came out byte-identical (md5 `30a3f7f1…`) because the falls are outside its camera. HUD content, label texts, banner texts and the staged beats are preserved verbatim (Feather still clear of the falls, the "+0.8 S ON GLACIER" split untouched, every rider fully in frame); gameplay and physics untouched. All changes are in one render module: render-terrain.js (`drawScenicFalls`, `drawFallsFront`, plus a new `scenicPine` helper).
+
+**The waterfall, fixed as a whole (cliff + column + base):**
+- **The monolith broken into a rock face.** The 10-point smooth wedge became a 14-point stepped silhouette (buttress low on the left, a shoulder dropping on the right, one extra step notch in the left edge) filled with a desaturated, hazier slate gradient. Under one clip, the face gained real structure: facet shading (a warm sun facet high right, a cool shadow facet low left), five strata bands tilted with the cliff's lean at dossier contrast, one darker diagonal fault bed cutting the parallels, seven gullies with lit sun-side rims (none crossing the column), three branching cracks, and four broken ledge lines with light on their top edges and segments dropped at random.
+- **Seated in the valley.** Scree fans spill from two gully mouths with rock chips scattered along the base; a hazed pine cluster stands at the foot on the valley-floor line (the track's ridge trims the trunks, so only what clears the ridge shows) and a small tree line runs along the brow; a haze wash pools at the base (transparent → 0.27 valley air), softening the foot and the sun rim. The cliff was also narrowed slightly (brow +6.4 → +6.2 m, left edge in by ~0.45 m) so it no longer crowds the CP3 gantry or the GLACIER label.
+- **The snowfield reshaped.** The smooth ellipse dome is gone: a 14-point patch now follows the brow's own silhouette, its lower edge jagged with two drift tongues hanging into the gullies, a drift shadow under its lip.
+- **The column and its landing.** The column stays dead-vertical with its aerated gradient and 16 gravity streaks, plus two near-opaque core threads. The base (drawFallsFront) is stronger at dossier scale: brighter foam burst at the heart of the collar, three ripple arcs spreading across the hidden pool, a bigger mist plume that now drifts downwind in two fainter breaths to the left.
+
+**Capture iterations (this round):** 3 capture rounds, each eyeballed — v1 (structure in, left face still smooth, foot pine hidden behind the labels → gullies/strata strengthened, a fault bed added, a fourth ledge, foot pine moved into the gantry–falls gap), v2 (left silhouette edge still one straight run → step notch inserted), v3 (final: snow patch → column → foam reads as a natural scenic cascade at a glance).
+
+**Final frames:** 1-cover.jpg 145.7 KiB · 2-stepdown.jpg 146.9 KiB (1280×800, ≤ 256 KiB); frames 3–4 unchanged at 108.0 / 157.3 KiB.
+
+**Verification (round 5):**
+- Kit check (no transcripts): 4 passed, 1 failed (`transcripts_present` only), 15 skipped, 5 at-submission — identical tally to rounds 1–4.
+- Live-play smoke (tools/smoke.mjs): **SMOKE OK, zero page errors** (autopilot: ≥2 checkpoints, post-race Workshop reached, pick started race 2).
+- Hand-in determinism: two `MAKEFUN_OUTPUT_DIR` runs of main.ts → `diff -r` byte-identical.
+- **Final commit:** see git log (this section committed with the round). Not pushed, bundled, or submitted.
